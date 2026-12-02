@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VESA 3D — Trực Quan Hóa Hệ Thống Giám Sát An Ninh Từ Xa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D WebGL Viewport -->
+      <div id="canvas-container"></div>
+
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <div class="brand-cluster">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M14 2L25 7V14.5C25 20.6 20.3 25.1 14 26.8C7.7 25.1 3 20.6 3 14.5V7L14 2Z"
+                fill="url(#vesaShield)"
+                stroke="#7DD3FC"
+                stroke-width="1.5"
+              />
+              <path
+                d="M9.2 10.2L14 19.2L18.8 10.2"
+                stroke="#FFFFFF"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="vesaShield" x1="3" y1="2" x2="25" y2="27" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0284C7" />
+                  <stop offset="1" stop-color="#1E3A8A" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <span class="brand-name">VESA</span>
+              <span class="badge-3d">3D DIGITAL TWIN</span>
+            </div>
+            <p class="brand-sub">Hệ thống giám sát 3D qua Internet</p>
+          </div>
+        </div>
+
+        <!-- Quick Camera Presets -->
+        <nav class="camera-presets" aria-label="Góc nhìn 3D">
+          <button class="preset-btn active" data-preset="overview">
+            <span class="dot"></span>Tổng quan 3D
+          </button>
+          <button class="preset-btn" data-preset="cam1">
+            Bể xử lý (Cam 1)
+          </button>
+          <button class="preset-btn" data-preset="cam2">
+            Nhà điều hành (Cam 2)
+          </button>
+          <button class="preset-btn" data-preset="network">
+            Switch &amp; Internet
+          </button>
+          <button class="preset-btn" data-preset="office">
+            Văn phòng Hà Nội
+          </button>
+          <button class="preset-btn accent" data-preset="tv">
+            TV 55 inch
+          </button>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="top-actions">
+          <button id="btn-open-vms" class="action-btn primary" title="Mở giao diện VESA VMS trực tiếp">
+            <span class="live-pulse"></span>
+            Xem Live VMS
+          </button>
+          <button id="btn-open-intro" class="action-btn" title="Giới thiệu giải pháp &amp; thông số kỹ thuật">
+            Giới thiệu giải pháp
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Left Value Card (Core Benefits matching reference image) -->
+      <aside class="benefits-pill-card" id="benefits-card">
+        <div class="benefits-header">
+          <span class="status-tag">
+            <span class="live-dot"></span> TRẠNG THÁI: TRỰC TUYẾN 24/7
+          </span>
+          <button id="btn-toggle-benefits" class="icon-mini-btn" title="Thu gọn / Mở rộng">−</button>
+        </div>
+        <div class="benefits-body">
+          <h3>Lợi ích cốt lõi hệ thống</h3>
+          <ul class="benefits-list">
+            <li>
+              <span class="check-badge">✓</span>
+              <span>Giám sát an ninh 24/7</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span>Xem trực tiếp từ xa qua Internet</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span>Ghi hình &amp; lưu trữ dữ liệu</span>
+            </li>
+          </ul>
+          <div class="telemetry-mini">
+            <div class="tele-item">
+              <span class="tele-label">Luồng dữ liệu</span>
+              <span class="tele-val">2× HD RTSP/H.265</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Độ trễ Hà Nội</span>
+              <span class="tele-val">&lt; 180 ms</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Floating Visual Controls Toolbar -->
+      <aside class="scene-controls" aria-label="Tùy chỉnh hiển thị 3D">
+        <button id="toggle-fov" class="tool-btn active" title="Hiện / Ẩn vùng quét Camera">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Vùng quét FOV</span>
+        </button>
+
+        <button id="toggle-packets" class="tool-btn active" title="Bật / Tắt mô phỏng gói tin truyền tải">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+          <span>Luồng dữ liệu</span>
+        </button>
+
+        <button id="toggle-labels" class="tool-btn active" title="Hiện / Ẩn nhãn chú thích 3D">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V4h16v3" />
+            <path d="M9 20h6" />
+            <path d="M12 4v16" />
+          </svg>
+          <span>Nhãn 3D</span>
+        </button>
+
+        <button id="toggle-night" class="tool-btn" title="Chuyển chế độ Ngày / Đêm (Hồng ngoại IR)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span>Chế độ Đêm</span>
+        </button>
+
+        <button id="toggle-explode" class="tool-btn" title="Tách lớp không gian Trạm xử lý &amp; Văn phòng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6" />
+          </svg>
+          <span>Tách lớp 3D</span>
+        </button>
+
+        <button id="btn-reset-view" class="tool-btn" title="Khôi phục góc nhìn mặc định">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Đặt lại góc</span>
+        </button>
+      </aside>
+
+      <!-- Selected Hotspot Inspector Drawer -->
+      <aside class="inspector-card hidden" id="inspector-card">
+        <div class="inspector-top">
+          <span class="inspector-zone" id="inspector-zone">THIẾT BỊ HIỆN TRƯỜNG</span>
+          <button id="btn-close-inspector" class="icon-mini-btn" aria-label="Đóng">✕</button>
+        </div>
+        <h2 id="inspector-title">Camera 1 (Khu vực bể xử lý)</h2>
+        <p id="inspector-desc"></p>
+        <div class="inspector-specs" id="inspector-specs"></div>
+        <div class="inspector-actions" id="inspector-actions"></div>
+      </aside>
+
+      <!-- Bottom Guided Presentation Tour Bar -->
+      <footer class="tour-bar">
+        <div class="tour-step-indicator">
+          <span class="step-badge" id="tour-step-badge">BƯỚC 1 / 5</span>
+          <div class="step-dots" id="tour-dots"></div>
+        </div>
+
+        <div class="tour-content">
+          <h4 id="tour-title">Toàn cảnh kiến trúc giám sát VESA</h4>
+          <p id="tour-desc">Kéo chuột để xoay 360°, cuộn để phóng to vào từng thiết bị hoặc bấm Tiếp theo để xem thuyết minh.</p>
+        </div>
+
+        <div class="tour-controls">
+          <button id="tour-prev" class="tour-nav-btn" title="Bước trước">‹ Trước</button>
+          <button id="tour-auto" class="tour-play-btn" title="Tự động trình chiếu giới thiệu">
+            <span id="tour-auto-icon">▶</span> <span id="tour-auto-label">Tự động</span>
+          </button>
+          <button id="tour-next" class="tour-nav-btn primary" title="Bước tiếp theo">Tiếp ›</button>
+        </div>
+      </footer>
+
+      <!-- Interactive Hint -->
+      <div class="orbit-hint" id="orbit-hint">
+        Kéo trái: Xoay 3D &nbsp;•&nbsp; Kéo phải: Di chuyển &nbsp;•&nbsp; Cuộn: Thu/Phóng &nbsp;•&nbsp; Nhấn vào nhãn xanh để xem chi tiết
+      </div>
+
+      <!-- VESA VMS Live Preview Modal (Mirrors 55" TV Interface + Live 3D Camera Feeds) -->
+      <div class="modal-backdrop hidden" id="vms-modal">
+        <div class="vms-window">
+          <div class="vms-titlebar">
+            <div class="vms-brand">
+              <span class="vms-dot-live"></span>
+              <strong>VESA VMS — Màn hình TV 55 inch (Văn phòng Hà Nội)</strong>
+              <span class="vms-clock" id="vms-clock">--:--:--</span>
+            </div>
+            <div class="vms-window-actions">
+              <span class="vms-hint-chip">Luồng hình ảnh thời gian thực từ mô hình 3D</span>
+              <button id="btn-close-vms" class="close-modal-btn">✕ Đóng</button>
+            </div>
+          </div>
+
+          <div class="vms-body">
+            <div class="vms-sidebar">
+              <div class="vms-sidebar-logo">
+                <span class="shield-mini">V</span>
+                <span>VESA</span>
+              </div>
+              <button class="vms-nav-item active" data-vms-view="split">
+                <span>▣</span> Live View (2 Kênh)
+              </button>
+              <button class="vms-nav-item" data-vms-view="cam1">
+                <span>◉</span> Camera 1 — Bể xử lý
+              </button>
+              <button class="vms-nav-item" data-vms-view="cam2">
+                <span>◉</span> Camera 2 — Nhà điều hành
+              </button>
+              <button class="vms-nav-item" data-vms-view="playback">
+                <span>↺</span> Playback &amp; Lưu trữ
+              </button>
+              <button class="vms-nav-item" data-vms-view="alarm">
+                <span>▲</span> Cảnh báo (Alarm)
+              </button>
+              <div class="vms-sidebar-footer">
+                <div class="storage-bar-label">
+                  <span>Lưu trữ NVR</span>
+                  <span>24/7 • 4TB</span>
+                </div>
+                <div class="storage-bar"><div class="storage-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="vms-main">
+              <div class="vms-viewport-grid split" id="vms-grid">
+                <div class="vms-feed-box" id="vms-box-1">
+                  <div class="feed-hud-top">
+                    <span class="feed-tag">CAM 01 • Khu vực bể xử lý</span>
+                    <span class="feed-rec">● REC 1080p</span>
+                  </div>
+                  <canvas id="vms-canvas-1" width="640" height="360"></canvas>
+                  <div class="feed-hud-bottom">
+                    <span>Ngoài trời • IP67</span>
+                    <div class="ptz-mini-controls">
+                      <button class="ptz-btn" data-cam="1" data-dir="left" title="Xoay trái Camera 1">◀</button>
+                      <button class="ptz-btn" data-cam="1" data-dir="center" title="Đưa về giữa">●</button>
+                      <button class="ptz-btn" data-cam="1" data-dir="right" title="Xoay phải Camera 1">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="vms-feed-box" id="vms-box-2">
+                  <div class="feed-hud-top">
+                    <span class="feed-tag">CAM 02 • Trong nhà điều hành</span>
+                    <span class="feed-rec">● REC 1080p</span>
+                  </div>
+                  <canvas id="vms-canvas-2" width="640" height="360"></canvas>
+                  <div class="feed-hud-bottom">
+                    <span>Tủ điện • Máy thổi khí • Bồn hóa chất</span>
+                    <div class="ptz-mini-controls">
+                      <button class="ptz-btn" data-cam="2" data-dir="left" title="Xoay trái Camera 2">◀</button>
+                      <button class="ptz-btn" data-cam="2" data-dir="center" title="Đưa về giữa">●</button>
+                      <button class="ptz-btn" data-cam="2" data-dir="right" title="Xoay phải Camera 2">▶</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-panel for Playback / Alarm info when toggled -->
+              <div class="vms-subpanel hidden" id="vms-subpanel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Introduction & Architecture Specification Drawer -->
+      <div class="modal-backdrop hidden" id="intro-modal">
+        <div class="intro-sheet">
+          <div class="intro-header">
+            <div>
+              <span class="badge-3d">GIỚI THIỆU GIẢI PHÁP VESA</span>
+              <h2>Hệ thống Giám sát An ninh &amp; Vận hành Từ xa qua Internet</h2>
+            </div>
+            <button id="btn-close-intro" class="close-modal-btn">✕ Đóng</button>
+          </div>
+
+          <div class="intro-scroll">
+            <section class="intro-hero-grid">
+              <div class="intro-card highlight">
+                <h3>Tổng quan mô hình triển khai</h3>
+                <p>
+                  Giải pháp kết nối trực tiếp hệ thống Camera giám sát tại trạm xử lý nước (khu vực bể xử lý ngoài trời &amp;
+                  nhà điều hành thiết bị) thông qua <strong>Switch mạng</strong> lên đường truyền <strong>Internet</strong>,
+                  cho phép trung tâm điều hành tại <strong>Văn phòng VESA Hà Nội</strong> theo dõi đồng thời trên
+                  <strong>Màn hình TV 55 inch</strong> theo thời gian thực 24/7.
+                </p>
+                <div class="flow-diagram-pills">
+                  <span>📷 Camera 1 &amp; 2</span>
+                  <span>→</span>
+                  <span>🔌 Switch mạng</span>
+                  <span>→</span>
+                  <span>🌐 Internet</span>
+                  <span>→</span>
+                  <span>🖥️ TV 55" VESA Hà Nội</span>
+                </div>
+              </div>
+
+              <div class="intro-card">
+                <h3>3 Giá trị cốt lõi</h3>
+                <ul class="intro-benefits">
+                  <li>
+                    <strong>Giám sát an ninh 24/7:</strong> Quan sát liên tục tài sản, tủ điện PLC, máy thổi khí, bồn hóa chất và khu vực bể xử lý cả ngày lẫn đêm.
+                  </li>
+                  <li>
+                    <strong>Xem trực tiếp từ xa qua Internet:</strong> Truyền luồng hình ảnh ổn định từ trạm xử lý về văn phòng Hà Nội mà không cần nhân sự trực tại hiện trường liên tục.
+                  </li>
+                  <li>
+                    <strong>Ghi hình &amp; lưu trữ dữ liệu:</strong> Lưu trữ video sự kiện phục vụ truy xuất sự cố, kiểm tra quy trình vận hành và đối soát an toàn.
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="intro-components">
+              <h3>Danh mục thành phần trực quan hóa trong mô hình 3D</h3>
+              <div class="comp-grid" id="intro-comp-grid"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
